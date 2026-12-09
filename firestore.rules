@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function prof() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function ok() { return signed() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && prof().active == true; }
+    function isAdmin() { return ok() && prof().role == 'admin'; }
+    function canOrder() { return ok() && (prof().role == 'admin' || prof().canOrder == true); }
+    function canCash() { return ok() && (prof().role == 'admin' || prof().canCashier == true); }
+
+    match /meta/setup {
+      allow read: if true;
+      allow create: if signed() && request.resource.data.by == request.auth.uid;
+    }
+    match /users/{uid} {
+      allow read: if signed() && (request.auth.uid == uid || isAdmin());
+      allow create: if isAdmin() || (request.auth.uid == uid && request.resource.data.role == 'admin'
+                       && !exists(/databases/$(database)/documents/meta/setup));
+      allow update, delete: if isAdmin();
+    }
+    match /menu/{id} {
+      allow read: if ok();
+      allow write: if canCash();
+    }
+    match /orders/{id} {
+      allow read: if canOrder() || canCash();
+      allow create: if canOrder() || canCash();
+      allow update, delete: if canCash();
+    }
+  }
+}

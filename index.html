@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>THE GREENS VEGETARIAN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><h1>◈ THE GREENS <em>VEGETARIAN</em></h1><div class="row"><span class="note" id="who"></span><button class="o hide" id="homeB" data-a="go" data-i="home">Beranda</button><button class="o hide" id="outB" data-a="out">Keluar</button></div></header>
+<div class="wrap">
+<section id="cfg" class="card hide"><b>Firebase belum dikonfigurasi</b><p class="note">Buka index.html, isi objek <code>FB</code> di bagian script dengan konfigurasi proyek Firebase Anda (lihat README).</p></section>
+
+<section id="login" class="hide"><div class="hero"><h2>THE GREENS</h2><p class="note" id="lt">Masuk untuk melanjutkan</p></div>
+ <div class="card gap" style="max-width:380px;margin:14px auto"><div><label>Username</label><input id="lu" autocomplete="username" autocapitalize="none"></div><div><label>Password</label><input id="lp" type="password" autocomplete="current-password"></div><button id="lb" data-a="login">Masuk</button><div class="note" id="le" style="color:var(--red)"></div></div></section>
+
+<section id="home" class="home hide"></section>
+
+<section id="order" class="hide">
+ <div class="card" style="margin-bottom:12px"><label>Nomor Meja</label><input id="tbl" type="number" min="1" inputmode="numeric" placeholder="Contoh: 5"></div>
+ <div class="tabs" id="cats"></div><div class="grid" id="menu"></div>
+ <div class="bar"><div id="cartList" class="note" style="margin-bottom:8px">Keranjang kosong</div><div class="row"><b id="cartTot">Rp 0</b><button data-a="submit">Kirim Pesanan</button></div></div>
+</section>
+
+<section id="cashier" class="hide">
+ <div class="tabs"><button id="t1" class="on" data-a="ctab" data-i="1">Pesanan</button><button id="t2" data-a="ctab" data-i="2">Laporan</button><button id="t3" data-a="ctab" data-i="3">Kelola Menu</button></div>
+ <div id="c1"></div>
+ <div id="c2" class="hide"><div class="tabs"><button id="rd" class="on" data-a="rmode" data-i="d">Harian</button><button id="rm" data-a="rmode" data-i="m">Bulanan</button></div>
+  <input id="rdate" type="date"><input id="rmon" type="month" class="hide"><div id="rep"></div></div>
+ <div id="c3" class="hide"><div class="card gap"><b id="ft">Tambah Menu Baru</b>
+  <input id="mn" placeholder="Nama menu"><input id="mc" list="cl" placeholder="Kategori (Makanan / Camilan / Minuman / baru)"><datalist id="cl"></datalist>
+  <input id="mp" type="number" min="0" inputmode="numeric" placeholder="Harga (Rp)"><input id="md" placeholder="Deskripsi singkat (opsional)">
+  <label>Foto menu (opsional)</label><input id="mi" type="file" accept="image/*">
+  <div class="row" style="justify-content:flex-start"><img id="mv" class="thumb hide" alt="" style="width:84px;height:84px"><button id="mx" class="r hide" data-a="noImg">Hapus foto</button></div>
+  <div class="row" style="justify-content:flex-start"><button id="fb" data-a="addMenu">+ Tambah Menu</button><button id="fc" class="o hide" data-a="cancelEdit">Batal</button></div></div>
+  <h3>Daftar Menu</h3><div id="ml"></div></div>
+</section>
+
+<section id="admin" class="hide">
+ <div class="card gap"><b>Tambah Pengguna</b><input id="nu" placeholder="Username (huruf kecil/angka)" autocapitalize="none"><input id="np" type="password" placeholder="Password (min. 6 karakter)">
+  <label><input type="checkbox" id="no" checked> Boleh membuka menu Pesan Makanan</label><label><input type="checkbox" id="nk"> Boleh membuka menu Kasir</label><button data-a="uadd">+ Buat Pengguna</button></div>
+ <h3>Daftar Pengguna</h3><div id="ul"></div>
+</section>
+</div>
+<div id="modal" class="modal hide"><div><div class="rc" id="rcpt"></div><div class="row" style="margin-top:8px;justify-content:flex-start"><button data-a="print">Cetak</button><button class="o" data-a="dlr">Unduh .txt</button><button class="o" data-a="closeM">Tutup</button></div></div></div>
+
+<script type="module" src="app.js"></script></body></html>
