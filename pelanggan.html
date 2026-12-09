@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Pesan - THE GREENS VEGETARIAN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><h1>◈ THE GREENS <em>VEGETARIAN</em></h1></header>
+<div class="wrap">
+<section id="cfg" class="card hide"><b>Firebase belum dikonfigurasi</b><p class="note">Isi firebase-config.js terlebih dahulu.</p></section>
+<section id="order">
+ <div class="hero"><h2>MENU</h2><p class="note">Pilih menu, masukkan nomor meja, lalu kirim. Pesanan langsung diterima kasir.</p></div>
+ <div class="card gap" style="margin-bottom:12px"><div><label>Nomor Meja</label><input id="tbl" type="number" min="1" inputmode="numeric" placeholder="Contoh: 5"></div><div><label>Catatan (opsional)</label><input id="note" maxlength="120" placeholder="Contoh: tanpa pedas"></div></div>
+ <div class="tabs" id="cats"></div><div class="grid" id="menu"></div>
+ <div class="bar"><div id="cartList" class="note" style="margin-bottom:8px">Keranjang kosong</div><div class="row"><b id="cartTot">Rp 0</b><button data-a="submit">Kirim Pesanan</button></div></div>
+</section>
+<section id="done" class="done hide"><div class="em">✅</div><h3>Pesanan terkirim!</h3><p id="dmsg"></p><p class="note">Mohon tunggu, pesanan Anda sedang disiapkan.</p><button data-a="again">Pesan Lagi</button></section>
+</div>
+<script type="module" src="pelanggan.js"></script></body></html>
