@@ -33,7 +33,7 @@
 </section>
 
 <section id="admin" class="hide">
- <div class="card gap" style="margin-bottom:12px"><b>Tautan Pelanggan (QR meja)</b><p class="note">Pelanggan memesan lewat tautan ini tanpa login. Isi nomor meja untuk membuat tautan per meja, lalu ubah tautan menjadi QR Code dan tempel di meja.</p><input id="lkn" type="number" min="1" placeholder="Nomor meja (kosongkan untuk umum)"><input id="lk" readonly></div>
+ <div class="card gap" style="margin-bottom:12px"><b>Tautan Pelanggan (QR meja)</b><p class="note">Pelanggan memesan lewat tautan ini tanpa login. Isi nomor meja untuk membuat tautan per meja, lalu ubah tautan menjadi QR Code dan tempel di meja.</p><input id="lkn" type="number" min="1" placeholder="Nomor meja (kosongkan untuk umum)"><button data-a="lkgen">⚡ Generate Link</button><input id="lk" readonly placeholder="Tautan akan muncul di sini setelah Generate Link"><div class="row" style="justify-content:flex-start"><button data-a="lkcopy">Salin tautan</button><a id="lko" target="_blank" rel="noopener" style="color:var(--g)">Buka tautan ↗</a></div></div>
  <div class="card gap"><b>Tambah Pengguna</b><input id="nu" placeholder="Username (huruf kecil/angka)" autocapitalize="none"><input id="np" type="password" placeholder="Password (min. 6 karakter)">
   <label><input type="checkbox" id="no" checked> Boleh membuka menu Pesan Makanan</label><label><input type="checkbox" id="nk"> Boleh membuka menu Kasir</label><button data-a="uadd">+ Buat Pengguna</button></div>
  <h3>Daftar Pengguna</h3><div id="ul"></div>

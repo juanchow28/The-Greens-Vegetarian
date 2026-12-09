@@ -39,7 +39,7 @@ async function init(){
  try{setup=!(await getDoc(ref("meta","setup"))).exists()}catch(e){setup=false}
  if(setup){$("lt").textContent="Pengaturan awal: buat akun Administrator pertama";$("lb").textContent="Buat Administrator"}
  onAuthStateChanged(auth,u=>{if(setting)return;if(u)enter(u);else{unsubs.forEach(f=>f());unsubs=[];me=null;view("login")}});
- $("mi").onchange=e=>pick(e.target.files[0]);$("lkn").oninput=lk;$("rdate").onchange=$("rmon").onchange=report;
+ $("mi").onchange=e=>pick(e.target.files[0]);$("rdate").onchange=$("rmon").onchange=report;
  const t=new Date();$("rdate").value=t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate());$("rmon").value=$("rdate").value.slice(0,7);buildMenu()}
 async function login(){
  const u=$("lu").value.trim().toLowerCase(),p=$("lp").value;$("le").textContent="";
@@ -52,7 +52,7 @@ async function uadd(){
  if(!/^[a-z0-9._-]{3,}$/.test(u))return say("Username min. 3 karakter (huruf kecil, angka, . _ -).");if(p.length<6)return say("Password minimal 6 karakter.");
  try{const sa=getAuth(initializeApp(FB,"sec"+Date.now()));const c=await createUserWithEmailAndPassword(sa,em(u),p);
   await setDoc(ref("users",c.user.uid),{username:u,role:"user",canOrder:$("no").checked,canCashier:$("nk").checked,active:true});await signOut(sa);$("nu").value=$("np").value="";say("Pengguna "+u+" dibuat.")}catch(e){say(msg(e))}}
-function lk(){const b=new URL("pelanggan.html",location.href).href,n=$("lkn").value;$("lk").value=b+(n?"?meja="+encodeURIComponent(n):"")}
+function lk(){const b=new URL("pelanggan.html",location.href).href,n=$("lkn").value;const u=b+(n?"?meja="+encodeURIComponent(n):"");$("lk").value=u;$("lko").href=u}
 function ulist(){$("ul").innerHTML=users.sort((a,b)=>a.username.localeCompare(b.username)).map(u=>{const s=u.id===me.uid;return`<div class="card" style="margin-bottom:8px"><div class="row"><b>${esc(u.username)} ${u.role==="admin"?'<span class="tag">admin</span>':""}</b>${s?"":`<button class="r" data-a="udel" data-i="${esc(u.id)}">${pendU===u.id?"Yakin hapus?":"Hapus"}</button>`}</div>
  <div class="row" style="justify-content:flex-start;gap:16px;margin-top:6px"><label><input type="checkbox" data-u="${esc(u.id)}" data-f="canOrder" ${u.canOrder?"checked":""} ${s?"disabled":""}> Pesan</label><label><input type="checkbox" data-u="${esc(u.id)}" data-f="canCashier" ${u.canCashier?"checked":""} ${s?"disabled":""}> Kasir</label><label><input type="checkbox" data-u="${esc(u.id)}" data-f="active" ${u.active?"checked":""} ${s?"disabled":""}> Aktif</label></div></div>`}).join("")}
 /* ---------- PESAN ---------- */
@@ -113,7 +113,8 @@ async function restore(){try{for(const o of custom.filter(x=>x.bid!==undefined))
 function mlist(){$("cl").innerHTML=[...new Set(MENU.map(m=>m.c))].map(c=>`<option value="${esc(c)}">`).join("");
  $("ml").innerHTML=[...MENU].sort((a,b)=>a.c.localeCompare(b.c)).map(m=>`<div class="card row" style="margin-bottom:8px"><div class="row" style="justify-content:flex-start">${im(m.img)?`<img class="thumb" src="${im(m.img)}" alt="">`:""}<div><b>${esc(m.n)}</b><br><small class="note">${esc(m.c)} · ${rp(m.p)}</small></div></div><div class="row"><button class="o" data-a="editMenu" data-i="${esc(m.id)}">Edit</button><button class="r" data-a="delMenu" data-i="${esc(m.id)}">${pend==="m"+m.id?"Yakin hapus?":"Hapus"}</button></div></div>`).join("")+(custom.some(x=>x.bid!==undefined)?'<button class="o" data-a="restore">Pulihkan menu bawaan yang diubah/dihapus</button>':"")}
 /* ---------- EVENTS ---------- */
-const A={notif:()=>{Notification.requestPermission().then(()=>{beep();list()})},go:i=>view(i),out:()=>signOut(auth),login,cat:i=>{cat=CS[i];buildMenu()},chg:(i,d)=>chg(i,+d),submit,ctab:i=>ctab(+i),rmode,pay,del,receipt,dlrep,dlr:()=>dlf(lastName+".txt",lastTxt,"text/plain"),print:()=>window.print(),closeM:()=>$("modal").classList.add("hide"),
+document.addEventListener("keydown",e=>{if(e.target.id==="lkn"&&e.key==="Enter")A.lkgen()});
+const A={lkgen:()=>{lk();$("lk").select()},lkcopy:()=>{const v=$("lk").value;navigator.clipboard?.writeText(v).then(()=>say("Tautan disalin: "+v),()=>say("Tekan dan tahan kolom tautan untuk menyalin."))},notif:()=>{Notification.requestPermission().then(()=>{beep();list()})},go:i=>view(i),out:()=>signOut(auth),login,cat:i=>{cat=CS[i];buildMenu()},chg:(i,d)=>chg(i,+d),submit,ctab:i=>ctab(+i),rmode,pay,del,receipt,dlrep,dlr:()=>dlf(lastName+".txt",lastTxt,"text/plain"),print:()=>window.print(),closeM:()=>$("modal").classList.add("hide"),
  addMenu,editMenu,cancelEdit,delMenu,restore,noImg,uadd,udel:async id=>{if(pendU!==id){pendU=id;return ulist()}pendU=null;try{await deleteDoc(ref("users",id))}catch(e){say(msg(e))}}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)A[b.dataset.a]?.(b.dataset.i,b.dataset.d)});
 document.addEventListener("change",async e=>{const t=e.target;if(t.dataset.u){try{await updateDoc(ref("users",t.dataset.u),{[t.dataset.f]:t.checked})}catch(x){say(msg(x));t.checked=!t.checked}}});
