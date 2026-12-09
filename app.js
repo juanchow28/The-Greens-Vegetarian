@@ -1,4 +1,5 @@
 import{FB}from"./firebase-config.js";
+import{BASE}from"./menu-data.js";
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,onSnapshot,writeBatch}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -9,21 +10,27 @@ const im=s=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s||"")?
 function say(m){const d=document.createElement("div");d.className="modal";d.innerHTML='<div class="card" style="max-width:320px;text-align:center"><p></p><button>OK</button></div>';d.querySelector("p").textContent=m;d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d)}
 const msg=e=>({"auth/email-already-in-use":"Username sudah dipakai.","auth/invalid-credential":"Username atau password salah.","auth/wrong-password":"Username atau password salah.","auth/user-not-found":"Username atau password salah.","permission-denied":"Tidak punya izin (cek Firestore Rules / hak akses)."}[e.code]||e.code||e.message);
 const em=u=>u.trim().toLowerCase()+"@thegreens.app";
-const BASE=[["Makanan","Nasi Goreng Sayur",25000,"Nasi goreng dengan sayuran segar"],["Makanan","Gado-Gado",22000,"Sayur rebus, tahu, tempe, bumbu kacang"],["Makanan","Tumis Tempe Kangkung",23000,"Kangkung tumis tempe bawang putih"],["Makanan","Sate Jamur",28000,"Jamur tiram bakar bumbu kacang"],["Makanan","Rendang Jamur",30000,"Rendang jamur kancing bumbu Padang"],["Makanan","Soto Sayur",24000,"Soto bening isi sayur dan tahu"],["Makanan","Pasta Pesto",32000,"Spageti pesto basil dan kacang"],["Makanan","Burger Tempe",30000,"Patty tempe, selada, tomat"],["Camilan","Tahu Crispy",15000,"Tahu goreng tepung renyah"],["Camilan","Kentang Goreng",16000,"Kentang goreng saus tomat"],["Camilan","Salad Buah",18000,"Buah segar dengan yoghurt nabati"],["Minuman","Jus Alpukat",20000,"Alpukat tanpa susu hewani"],["Minuman","Jus Hijau",22000,"Bayam, apel, seledri"],["Minuman","Es Teh Lemon",12000,"Teh dingin dengan lemon"],["Minuman","Air Mineral",6000,"Botol 600 ml"],["Minuman","Wedang Jahe",14000,"Jahe hangat dan gula aren"]].map((m,i)=>({id:i,c:m[0],n:m[1],p:m[2],d:m[3]}));
-let me=null,orders=[],custom=[],users=[],MENU=BASE,cart={},cat="Makanan",CS=[],rm="d",eid=null,pend=null,pimg="",unsubs=[],setup=false,setting=false,lastTxt="",lastName="",pendU=null;
+let hl=new Set(),fresh=new Set(),ac=null,me=null,orders=[],custom=[],users=[],MENU=BASE,cart={},cat="Makanan",CS=[],rm="d",eid=null,pend=null,pimg="",unsubs=[],setup=false,setting=false,lastTxt="",lastName="",pendU=null;
 const mk=()=>{const ov={};custom.forEach(m=>{if(m.bid!==undefined)ov[m.bid]=m});MENU=BASE.filter(b=>!(ov[b.id]&&ov[b.id].del)).map(b=>ov[b.id]?{id:b.id,c:ov[b.id].c,n:ov[b.id].n,p:ov[b.id].p,d:ov[b.id].d,img:ov[b.id].img}:b).concat(custom.filter(m=>m.bid===undefined))},fm=i=>MENU.find(x=>String(x.id)===String(i));
 const isBase=id=>BASE.some(b=>b.id===id);
 let app,auth,db,ref;
 const P=()=>({o:me&&(me.role==="admin"||me.canOrder),k:me&&(me.role==="admin"||me.canCashier),a:me&&me.role==="admin"});
-function view(v){["cfg","login","home","order","cashier","admin"].forEach(x=>$(x).classList.toggle("hide",x!==v));$("homeB").classList.toggle("hide",!me||v==="home");$("outB").classList.toggle("hide",!me);$("who").textContent=me?me.username+(me.role==="admin"?" (admin)":""):"";if(v==="home")home();if(v==="cashier"){list();report();mlist()}if(v==="admin")ulist()}
-function home(){const p=P();$("home").innerHTML=`<div class="hero"><h2>THE GREENS</h2><p class="note">Halo, ${esc(me.username)} 🌿</p></div>`+(p.o?`<button class="tile" data-a="go" data-i="order"><span>🍽️</span>Pesan Makanan &amp; Minuman<small>Pilih menu dan pesan berdasarkan nomor meja</small></button>`:"")+(p.k?`<button class="tile" data-a="go" data-i="cashier"><span>🧾</span>Kasir<small>Pesanan, struk, laporan, kelola menu</small></button>`:"")+(p.a?`<button class="tile" data-a="go" data-i="admin"><span>🛡️</span>Administrator<small>Atur pengguna dan hak akses</small></button>`:"")+(!p.o&&!p.k&&!p.a?'<p class="note">Akun Anda belum memiliki hak akses. Hubungi administrator.</p>':"")}
+function view(v){["cfg","login","home","order","cashier","admin"].forEach(x=>$(x).classList.toggle("hide",x!==v));$("homeB").classList.toggle("hide",!me||v==="home");$("outB").classList.toggle("hide",!me);$("who").textContent=me?me.username+(me.role==="admin"?" (admin)":""):"";if(v==="home")home();if(v==="cashier"){hl=new Set(fresh);fresh.clear();badge();list();report();mlist()}if(v==="admin"){ulist();lk()}}
+function home(){const p=P();$("home").innerHTML=`<div class="hero"><h2>THE GREENS</h2><p class="note">Halo, ${esc(me.username)} 🌿</p></div>`+(p.o?`<button class="tile" data-a="go" data-i="order"><span>🍽️</span>Pesan Makanan &amp; Minuman<small>Pilih menu dan pesan berdasarkan nomor meja</small></button>`:"")+(p.k?`<button class="tile" data-a="go" data-i="cashier"><span>🧾</span>Kasir<small>Pesanan, struk, laporan, kelola menu${fresh.size?` · <b style="color:var(--g)">${fresh.size} pesanan baru</b>`:""}</small></button>`:"")+(p.a?`<button class="tile" data-a="go" data-i="admin"><span>🛡️</span>Administrator<small>Atur pengguna dan hak akses</small></button>`:"")+(!p.o&&!p.k&&!p.a?'<p class="note">Akun Anda belum memiliki hak akses. Hubungi administrator.</p>':"")}
+/* ---------- NOTIFIKASI ---------- */
+function beep(){try{ac=ac||new AudioContext();ac.resume();[880,1175,880].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.2;o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.start(t);o.stop(t+.26)})}catch(e){}}
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent="🔔 "+m;d.onclick=()=>{d.remove();view("cashier");ctab(1)};document.body.appendChild(d);setTimeout(()=>d.remove(),10000)}
+function badge(){const n=fresh.size;document.title=(n?"("+n+") ":"")+"THE GREENS VEGETARIAN";$("t1").textContent="Pesanan"+(n?" ("+n+" baru)":"");if(!$("home").classList.contains("hide"))home()}
+function notify(o){const m="Pesanan baru Meja "+o.table+" · "+rp(o.total);beep();toast(m);try{if("Notification"in window&&Notification.permission==="granted")new Notification("THE GREENS",{body:m})}catch(e){}
+ if(!$("cashier").classList.contains("hide")){hl.add(o.id);list()}else{fresh.add(o.id);badge()}}
+document.addEventListener("click",()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}});
 /* ---------- AUTH ---------- */
 async function enter(u){
  const s=await getDoc(ref("users",u.uid));
  if(!s.exists()||!s.data().active){await signOut(auth);$("le").textContent="Akun tidak aktif atau belum terdaftar.";return view("login")}
  me={uid:u.uid,...s.data()};const er=e=>say(msg(e)),p=P();
  unsubs.push(onSnapshot(collection(db,"menu"),s=>{custom=s.docs.map(d=>d.data());mk();buildMenu();mlist()},er));
- if(p.o||p.k)unsubs.push(onSnapshot(collection(db,"orders"),s=>{orders=s.docs.map(d=>d.data());if(!$("cashier").classList.contains("hide")){list();report()}},er));
+ if(p.o||p.k){let first=true;unsubs.push(onSnapshot(collection(db,"orders"),s=>{orders=s.docs.map(d=>d.data());if(!first&&p.k)s.docChanges().forEach(c=>{if(c.type==="added"&&c.doc.data().src==="pelanggan")notify(c.doc.data())});first=false;if(!$("cashier").classList.contains("hide")){list();report()}},er))}
  if(p.a)unsubs.push(onSnapshot(collection(db,"users"),s=>{users=s.docs.map(d=>({id:d.id,...d.data()}));if(!$("admin").classList.contains("hide"))ulist()},er));
  view("home")}
 async function init(){
@@ -32,7 +39,7 @@ async function init(){
  try{setup=!(await getDoc(ref("meta","setup"))).exists()}catch(e){setup=false}
  if(setup){$("lt").textContent="Pengaturan awal: buat akun Administrator pertama";$("lb").textContent="Buat Administrator"}
  onAuthStateChanged(auth,u=>{if(setting)return;if(u)enter(u);else{unsubs.forEach(f=>f());unsubs=[];me=null;view("login")}});
- $("mi").onchange=e=>pick(e.target.files[0]);$("rdate").onchange=$("rmon").onchange=report;
+ $("mi").onchange=e=>pick(e.target.files[0]);$("lkn").oninput=lk;$("rdate").onchange=$("rmon").onchange=report;
  const t=new Date();$("rdate").value=t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate());$("rmon").value=$("rdate").value.slice(0,7);buildMenu()}
 async function login(){
  const u=$("lu").value.trim().toLowerCase(),p=$("lp").value;$("le").textContent="";
@@ -45,6 +52,7 @@ async function uadd(){
  if(!/^[a-z0-9._-]{3,}$/.test(u))return say("Username min. 3 karakter (huruf kecil, angka, . _ -).");if(p.length<6)return say("Password minimal 6 karakter.");
  try{const sa=getAuth(initializeApp(FB,"sec"+Date.now()));const c=await createUserWithEmailAndPassword(sa,em(u),p);
   await setDoc(ref("users",c.user.uid),{username:u,role:"user",canOrder:$("no").checked,canCashier:$("nk").checked,active:true});await signOut(sa);$("nu").value=$("np").value="";say("Pengguna "+u+" dibuat.")}catch(e){say(msg(e))}}
+function lk(){const b=new URL("pelanggan.html",location.href).href,n=$("lkn").value;$("lk").value=b+(n?"?meja="+encodeURIComponent(n):"")}
 function ulist(){$("ul").innerHTML=users.sort((a,b)=>a.username.localeCompare(b.username)).map(u=>{const s=u.id===me.uid;return`<div class="card" style="margin-bottom:8px"><div class="row"><b>${esc(u.username)} ${u.role==="admin"?'<span class="tag">admin</span>':""}</b>${s?"":`<button class="r" data-a="udel" data-i="${esc(u.id)}">${pendU===u.id?"Yakin hapus?":"Hapus"}</button>`}</div>
  <div class="row" style="justify-content:flex-start;gap:16px;margin-top:6px"><label><input type="checkbox" data-u="${esc(u.id)}" data-f="canOrder" ${u.canOrder?"checked":""} ${s?"disabled":""}> Pesan</label><label><input type="checkbox" data-u="${esc(u.id)}" data-f="canCashier" ${u.canCashier?"checked":""} ${s?"disabled":""}> Kasir</label><label><input type="checkbox" data-u="${esc(u.id)}" data-f="active" ${u.active?"checked":""} ${s?"disabled":""}> Aktif</label></div></div>`}).join("")}
 /* ---------- PESAN ---------- */
@@ -63,8 +71,8 @@ async function submit(){
 /* ---------- KASIR ---------- */
 function ctab(n){[1,2,3].forEach(k=>{$("c"+k).classList.toggle("hide",n!==k);$("t"+k).classList.toggle("on",n===k)})}
 function list(){const a=[...orders].sort((x,y)=>y.ts-x.ts);
- $("c1").innerHTML=a.length?a.map(o=>`<div class="card" style="margin-bottom:10px"><div class="row"><b>Meja ${o.table} · ${tm(o.ts)}</b><span class="tag ${o.paid?"":"p"}">${o.paid?"Lunas":"Belum bayar"}</span></div><div class="note">${dt(o.ts)}${o.by?" · "+esc(o.by):""}</div><div style="margin:6px 0">${o.items.map(i=>i.q+"× "+esc(i.n)).join("<br>")}</div><b>${rp(o.total)}</b>
- <div class="row" style="justify-content:flex-start;margin-top:8px"><button data-a="receipt" data-i="${esc(o.id)}">🧾 Struk</button>${o.paid?"":`<button class="o" data-a="pay" data-i="${esc(o.id)}">Tandai Lunas</button>`}<button class="r" data-a="del" data-i="${esc(o.id)}">Hapus</button></div></div>`).join(""):'<p class="note">Belum ada pesanan.</p>'}
+ $("c1").innerHTML=("Notification"in window&&Notification.permission==="default"?'<button class="o" data-a="notif" style="margin-bottom:10px">🔔 Aktifkan notifikasi browser</button>':"")+(a.length?a.map(o=>`<div class="card" style="margin-bottom:10px;${hl.has(o.id)?"border-color:var(--g);box-shadow:var(--glow)":""}"><div class="row"><b>${hl.has(o.id)?'<span class="tag">BARU</span> ':""}Meja ${o.table} · ${tm(o.ts)}</b><span class="tag ${o.paid?"":"p"}">${o.paid?"Lunas":"Belum bayar"}</span></div><div class="note">${dt(o.ts)}${o.src==="pelanggan"?" · 📱 Pelanggan":o.by?" · "+esc(o.by):""}</div>${o.note?`<div class="note">📝 ${esc(o.note)}</div>`:""}<div style="margin:6px 0">${o.items.map(i=>i.q+"× "+esc(i.n)).join("<br>")}</div><b>${rp(o.total)}</b>
+ <div class="row" style="justify-content:flex-start;margin-top:8px"><button data-a="receipt" data-i="${esc(o.id)}">🧾 Struk</button>${o.paid?"":`<button class="o" data-a="pay" data-i="${esc(o.id)}">Tandai Lunas</button>`}<button class="r" data-a="del" data-i="${esc(o.id)}">Hapus</button></div></div>`).join(""):'<p class="note">Belum ada pesanan.</p>')}
 async function pay(id){try{await updateDoc(ref("orders",id),{paid:true})}catch(e){say(msg(e))}}
 async function del(id){if(pend!=="o"+id){pend="o"+id;setTimeout(()=>pend=null,3000);return say("Tekan Hapus sekali lagi dalam 3 detik untuk konfirmasi.")}pend=null;try{await deleteDoc(ref("orders",id))}catch(e){say(msg(e))}}
 function rmode(m){rm=m;$("rd").classList.toggle("on",m==="d");$("rm").classList.toggle("on",m==="m");$("rdate").classList.toggle("hide",m!=="d");$("rmon").classList.toggle("hide",m!=="m");report()}
@@ -105,7 +113,7 @@ async function restore(){try{for(const o of custom.filter(x=>x.bid!==undefined))
 function mlist(){$("cl").innerHTML=[...new Set(MENU.map(m=>m.c))].map(c=>`<option value="${esc(c)}">`).join("");
  $("ml").innerHTML=[...MENU].sort((a,b)=>a.c.localeCompare(b.c)).map(m=>`<div class="card row" style="margin-bottom:8px"><div class="row" style="justify-content:flex-start">${im(m.img)?`<img class="thumb" src="${im(m.img)}" alt="">`:""}<div><b>${esc(m.n)}</b><br><small class="note">${esc(m.c)} · ${rp(m.p)}</small></div></div><div class="row"><button class="o" data-a="editMenu" data-i="${esc(m.id)}">Edit</button><button class="r" data-a="delMenu" data-i="${esc(m.id)}">${pend==="m"+m.id?"Yakin hapus?":"Hapus"}</button></div></div>`).join("")+(custom.some(x=>x.bid!==undefined)?'<button class="o" data-a="restore">Pulihkan menu bawaan yang diubah/dihapus</button>':"")}
 /* ---------- EVENTS ---------- */
-const A={go:i=>view(i),out:()=>signOut(auth),login,cat:i=>{cat=CS[i];buildMenu()},chg:(i,d)=>chg(i,+d),submit,ctab:i=>ctab(+i),rmode,pay,del,receipt,dlrep,dlr:()=>dlf(lastName+".txt",lastTxt,"text/plain"),print:()=>window.print(),closeM:()=>$("modal").classList.add("hide"),
+const A={notif:()=>{Notification.requestPermission().then(()=>{beep();list()})},go:i=>view(i),out:()=>signOut(auth),login,cat:i=>{cat=CS[i];buildMenu()},chg:(i,d)=>chg(i,+d),submit,ctab:i=>ctab(+i),rmode,pay,del,receipt,dlrep,dlr:()=>dlf(lastName+".txt",lastTxt,"text/plain"),print:()=>window.print(),closeM:()=>$("modal").classList.add("hide"),
  addMenu,editMenu,cancelEdit,delMenu,restore,noImg,uadd,udel:async id=>{if(pendU!==id){pendU=id;return ulist()}pendU=null;try{await deleteDoc(ref("users",id))}catch(e){say(msg(e))}}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)A[b.dataset.a]?.(b.dataset.i,b.dataset.d)});
 document.addEventListener("change",async e=>{const t=e.target;if(t.dataset.u){try{await updateDoc(ref("users",t.dataset.u),{[t.dataset.f]:t.checked})}catch(x){say(msg(x));t.checked=!t.checked}}});
