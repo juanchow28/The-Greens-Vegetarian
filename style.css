@@ -40,3 +40,5 @@ h3{font:600 13px Orbitron,sans-serif;letter-spacing:1px;color:var(--g);text-tran
 .done{text-align:center;padding:40px 10px}.done .em{font-size:64px}
 
 .nt{display:grid;gap:6px}.nt input{padding:8px;font-size:13px}.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{padding:4px 10px;font-size:12px;font-weight:500}
+
+select{font:inherit;padding:10px;border-radius:12px;border:1px solid var(--bd);background:rgba(127,127,127,.08);color:var(--tx);min-width:160px}

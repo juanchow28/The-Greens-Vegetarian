@@ -21,7 +21,7 @@ async function submit(){
  const tb=FIXED||parseInt($("tbl").value);if(!tb||tb<1)return say("Masukkan nomor meja terlebih dahulu.");
  const items=Object.keys(cart).filter(i=>fm(i)).map(i=>({n:fm(i).n,q:cart[i],p:fm(i).p,note:(notes[i]||"").trim().slice(0,80)}));if(!items.length)return say("Pilih minimal satu menu.");
  const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),table:tb,items,total:items.reduce((s,x)=>s+x.q*x.p,0),ts:Date.now(),paid:false,src:"pelanggan",by:"pelanggan",note:$("note").value.trim().slice(0,120)};
- try{await setDoc(doc(db,"orders",o.id),o);cart={};notes={};$("note").value="";$("dmsg").textContent="Meja "+tb+" · Total "+rp(o.total);$("order").classList.add("hide");$("done").classList.remove("hide");buildMenu()}
+ try{await setDoc(doc(db,"orders",o.id),o);setDoc(doc(db,"logs",o.id),{ts:Date.now(),uid:auth.currentUser.uid,user:"pelanggan",action:"Pesanan pelanggan",detail:"Meja "+tb+" · "+rp(o.total)}).catch(()=>{});cart={};notes={};$("note").value="";$("dmsg").textContent="Meja "+tb+" · Total "+rp(o.total);$("order").classList.add("hide");$("done").classList.remove("hide");buildMenu()}
  catch(e){say("Pesanan belum terkirim. Silakan coba lagi atau panggil pelayan.")}}
 document.addEventListener("input",e=>{const id=e.target.dataset.n;if(id!==undefined){notes[id]=e.target.value;cartUI()}});
 const A={chip:(i,d)=>{const c=(notes[i]||"").split(", ").filter(Boolean);if(!c.includes(d))c.push(d);notes[i]=c.join(", ").slice(0,80);const inp=document.querySelector(`input[data-n="${CSS.escape(i)}"]`);if(inp)inp.value=notes[i];cartUI()},cat:i=>{cat=CS[i];buildMenu()},chg:(i,d)=>chg(i,+d),submit,again:()=>{$("done").classList.add("hide");$("order").classList.remove("hide")}};

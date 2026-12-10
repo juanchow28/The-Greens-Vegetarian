@@ -33,10 +33,13 @@
 </section>
 
 <section id="admin" class="hide">
+ <div class="tabs"><button id="at1" class="on" data-a="atab" data-i="1">Pengguna</button><button id="at2" data-a="atab" data-i="2">Log Aktivitas</button></div>
+<div id="a1">
  <div class="card gap" style="margin-bottom:12px"><b>Tautan Pelanggan (QR meja)</b><p class="note">Pelanggan memesan lewat tautan ini tanpa login. Isi nomor meja untuk membuat tautan per meja, lalu ubah tautan menjadi QR Code dan tempel di meja.</p><input id="lkn" type="number" min="1" placeholder="Nomor meja (kosongkan untuk umum)"><button type="button" onclick="genLink()">⚡ Generate Link</button><input id="lk" readonly placeholder="Tautan akan muncul di sini setelah Generate Link"><div class="row" style="justify-content:flex-start"><button type="button" onclick="copyLink()">Salin tautan</button><a id="lko" target="_blank" rel="noopener" style="color:var(--g)">Buka tautan ↗</a></div></div>
  <div class="card gap"><b>Tambah Pengguna</b><input id="nu" placeholder="Username (huruf kecil/angka)" autocapitalize="none"><input id="np" type="password" placeholder="Password (min. 6 karakter)">
   <label><input type="checkbox" id="no" checked> Boleh membuka menu Pesan Makanan</label><label><input type="checkbox" id="nk"> Boleh membuka menu Kasir</label><button data-a="uadd">+ Buat Pengguna</button></div>
- <h3>Daftar Pengguna</h3><div id="ul"></div>
+ <h3>Daftar Pengguna</h3><div id="ul"></div></div>
+<div id="a2" class="hide"><div class="card gap"><b>Log Aktivitas Pengguna</b><div class="row" style="justify-content:flex-start"><select id="fu"></select><input id="fd" type="date" style="width:auto"></div><div class="row" style="justify-content:flex-start"><button class="o" data-a="dll">Unduh CSV</button><button class="o" onclick="var d=document.getElementById('fd');d.value='';d.dispatchEvent(new Event('change',{bubbles:true}))">Semua tanggal</button></div></div><div id="lg" style="margin-top:10px"></div></div>
 </section>
 </div>
 <div id="modal" class="modal hide"><div><div class="rc" id="rcpt"></div><div class="row" style="margin-top:8px;justify-content:flex-start"><button data-a="print">Cetak</button><button class="o" data-a="dlr">Unduh .txt</button><button class="o" data-a="closeM">Tutup</button></div></div></div>
@@ -46,4 +49,4 @@ function genLink(){var n=document.getElementById("lkn").value.trim(),u=new URL("
 function copyLink(){var i=document.getElementById("lk");if(!i.value)genLink();if(navigator.clipboard)navigator.clipboard.writeText(i.value).then(function(){alert("Tautan disalin:\n"+i.value)},function(){alert("Tekan dan tahan tautan untuk menyalin.")});else alert("Tekan dan tahan tautan untuk menyalin.")}
 document.addEventListener("keydown",function(e){if(e.target.id==="lkn"&&e.key==="Enter")genLink()});
 </script>
-<script type="module" src="app.js?v=7"></script></body></html>
+<script type="module" src="app.js?v=8"></script></body></html>
