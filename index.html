@@ -33,7 +33,7 @@
 </section>
 
 <section id="admin" class="hide">
- <div class="card gap" style="margin-bottom:12px"><b>Tautan Pelanggan (QR meja)</b><p class="note">Pelanggan memesan lewat tautan ini tanpa login. Isi nomor meja untuk membuat tautan per meja, lalu ubah tautan menjadi QR Code dan tempel di meja.</p><input id="lkn" type="number" min="1" placeholder="Nomor meja (kosongkan untuk umum)"><button data-a="lkgen">⚡ Generate Link</button><input id="lk" readonly placeholder="Tautan akan muncul di sini setelah Generate Link"><div class="row" style="justify-content:flex-start"><button data-a="lkcopy">Salin tautan</button><a id="lko" target="_blank" rel="noopener" style="color:var(--g)">Buka tautan ↗</a></div></div>
+ <div class="card gap" style="margin-bottom:12px"><b>Tautan Pelanggan (QR meja)</b><p class="note">Pelanggan memesan lewat tautan ini tanpa login. Isi nomor meja untuk membuat tautan per meja, lalu ubah tautan menjadi QR Code dan tempel di meja.</p><input id="lkn" type="number" min="1" placeholder="Nomor meja (kosongkan untuk umum)"><button type="button" onclick="genLink()">⚡ Generate Link</button><input id="lk" readonly placeholder="Tautan akan muncul di sini setelah Generate Link"><div class="row" style="justify-content:flex-start"><button type="button" onclick="copyLink()">Salin tautan</button><a id="lko" target="_blank" rel="noopener" style="color:var(--g)">Buka tautan ↗</a></div></div>
  <div class="card gap"><b>Tambah Pengguna</b><input id="nu" placeholder="Username (huruf kecil/angka)" autocapitalize="none"><input id="np" type="password" placeholder="Password (min. 6 karakter)">
   <label><input type="checkbox" id="no" checked> Boleh membuka menu Pesan Makanan</label><label><input type="checkbox" id="nk"> Boleh membuka menu Kasir</label><button data-a="uadd">+ Buat Pengguna</button></div>
  <h3>Daftar Pengguna</h3><div id="ul"></div>
@@ -41,4 +41,9 @@
 </div>
 <div id="modal" class="modal hide"><div><div class="rc" id="rcpt"></div><div class="row" style="margin-top:8px;justify-content:flex-start"><button data-a="print">Cetak</button><button class="o" data-a="dlr">Unduh .txt</button><button class="o" data-a="closeM">Tutup</button></div></div></div>
 
-<script type="module" src="app.js"></script></body></html>
+<script>
+function genLink(){var n=document.getElementById("lkn").value.trim(),u=new URL("pelanggan.html",location.href).href+(n?"?meja="+encodeURIComponent(n):""),i=document.getElementById("lk"),a=document.getElementById("lko");i.value=u;if(a)a.href=u;i.focus();i.select()}
+function copyLink(){var i=document.getElementById("lk");if(!i.value)genLink();if(navigator.clipboard)navigator.clipboard.writeText(i.value).then(function(){alert("Tautan disalin:\n"+i.value)},function(){alert("Tekan dan tahan tautan untuk menyalin.")});else alert("Tekan dan tahan tautan untuk menyalin.")}
+document.addEventListener("keydown",function(e){if(e.target.id==="lkn"&&e.key==="Enter")genLink()});
+</script>
+<script type="module" src="app.js?v=6"></script></body></html>

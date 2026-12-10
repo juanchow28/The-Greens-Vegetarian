@@ -38,3 +38,5 @@ h3{font:600 13px Orbitron,sans-serif;letter-spacing:1px;color:var(--g);text-tran
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:30;background:linear-gradient(135deg,var(--g),var(--ac2));color:var(--on);padding:12px 18px;border-radius:14px;font-weight:700;box-shadow:var(--glow);cursor:pointer;max-width:92vw;animation:pop .3s}
 @keyframes pop{from{opacity:0;transform:translate(-50%,-10px)}}
 .done{text-align:center;padding:40px 10px}.done .em{font-size:64px}
+
+.nt{display:grid;gap:6px}.nt input{padding:8px;font-size:13px}.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{padding:4px 10px;font-size:12px;font-weight:500}

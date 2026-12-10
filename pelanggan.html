@@ -7,11 +7,11 @@
 <div class="wrap">
 <section id="cfg" class="card hide"><b>Firebase belum dikonfigurasi</b><p class="note">Isi firebase-config.js terlebih dahulu.</p></section>
 <section id="order">
- <div class="hero"><h2>MENU</h2><p class="note">Pilih menu, masukkan nomor meja, lalu kirim. Pesanan langsung diterima kasir.</p></div>
- <div class="card gap" style="margin-bottom:12px"><div><label id="tl">Nomor Meja</label><input id="tbl" type="number" min="1" inputmode="numeric" placeholder="Contoh: 5"><div class="note" id="th" style="margin-top:6px">Disarankan scan QR Code di meja Anda agar nomor meja terisi otomatis.</div></div><div><label>Catatan (opsional)</label><input id="note" maxlength="120" placeholder="Contoh: tanpa pedas"></div></div>
+ <div class="hero"><h2>MENU</h2><p class="note">Pilih menu lalu tambahkan catatan per menu bila perlu (mis. tanpa pedas). Pesanan langsung diterima kasir.</p></div>
+ <div class="card gap" style="margin-bottom:12px"><div><label id="tl">Nomor Meja</label><input id="tbl" type="number" min="1" inputmode="numeric" placeholder="Contoh: 5"><div class="note" id="th" style="margin-top:6px">Disarankan scan QR Code di meja Anda agar nomor meja terisi otomatis.</div></div><div><label>Catatan untuk seluruh pesanan (opsional)</label><input id="note" maxlength="120" placeholder="Contoh: tanpa pedas"></div></div>
  <div class="tabs" id="cats"></div><div class="grid" id="menu"></div>
  <div class="bar"><div id="cartList" class="note" style="margin-bottom:8px">Keranjang kosong</div><div class="row"><b id="cartTot">Rp 0</b><button data-a="submit">Kirim Pesanan</button></div></div>
 </section>
 <section id="done" class="done hide"><div class="em">✅</div><h3>Pesanan terkirim!</h3><p id="dmsg"></p><p class="note">Mohon tunggu, pesanan Anda sedang disiapkan.</p><button data-a="again">Pesan Lagi</button></section>
 </div>
-<script type="module" src="pelanggan.js?v=5"></script></body></html>
+<script type="module" src="pelanggan.js?v=6"></script></body></html>
