@@ -46,4 +46,4 @@ function genLink(){var n=document.getElementById("lkn").value.trim(),u=new URL("
 function copyLink(){var i=document.getElementById("lk");if(!i.value)genLink();if(navigator.clipboard)navigator.clipboard.writeText(i.value).then(function(){alert("Tautan disalin:\n"+i.value)},function(){alert("Tekan dan tahan tautan untuk menyalin.")});else alert("Tekan dan tahan tautan untuk menyalin.")}
 document.addEventListener("keydown",function(e){if(e.target.id==="lkn"&&e.key==="Enter")genLink()});
 </script>
-<script type="module" src="app.js?v=6"></script></body></html>
+<script type="module" src="app.js?v=7"></script></body></html>
